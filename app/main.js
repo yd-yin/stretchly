@@ -17,7 +17,7 @@ import Store from 'electron-store'
 import humanizeDuration from 'humanize-duration'
 
 import {
-  canPostpone, canSkip, formatTimeRemaining,
+  canPostpone, formatTimeRemaining,
   minutesRemaining, insideWindowsStore, insideFlatpak, insideSnap, insideWindowsPortable,
   shouldRelaunchWithX11, shouldSuggestX11OnWayland
 } from './utils/utils.js'
@@ -886,8 +886,8 @@ function startMiniBreak () {
   const strictMode = settings.get('miniBreakStrictMode')
   const postponesLimit = settings.get('miniBreakPostponesLimit')
   const postponableDurationPercent = settings.get('miniBreakPostponableDurationPercent')
-  const postponable = settings.get('miniBreakPostpone') &&
-    breakPlanner.postponesNumber < postponesLimit && postponesLimit > 0
+  const withinPostponeLimit = breakPlanner.postponesNumber < postponesLimit && postponesLimit > 0
+  const postponable = settings.get('miniBreakPostpone') && (!strictMode || withinPostponeLimit)
   const showBreaksAsRegularWindows = settings.get('showBreaksAsRegularWindows')
 
   const modalPath = 'file://' + join(__dirname, '/miniBreak.html')
@@ -917,9 +917,11 @@ function startMiniBreak () {
           finishMiniBreak(false)
           return
         }
-        if (canPostpone(postponable, passedPercent, postponableDurationPercent)) {
-          postponeMiniBreak()
-        } else if (canSkip(strictMode, postponable, passedPercent, postponableDurationPercent)) {
+        if (strictMode) {
+          if (canPostpone(strictMode, postponable, passedPercent, postponableDurationPercent)) {
+            postponeMiniBreak()
+          }
+        } else {
           increaseDanger(1)
           finishMiniBreak(false)
         }
@@ -1056,8 +1058,8 @@ function startLongBreak () {
   const strictMode = settings.get('longBreakStrictMode')
   const postponesLimit = settings.get('longBreakPostponesLimit')
   const postponableDurationPercent = settings.get('longBreakPostponableDurationPercent')
-  const postponable = settings.get('longBreakPostpone') &&
-    breakPlanner.postponesNumber < postponesLimit && postponesLimit > 0
+  const withinPostponeLimit = breakPlanner.postponesNumber < postponesLimit && postponesLimit > 0
+  const postponable = settings.get('longBreakPostpone') && (!strictMode || withinPostponeLimit)
   const showBreaksAsRegularWindows = settings.get('showBreaksAsRegularWindows')
 
   const modalPath = 'file://' + join(__dirname, '/longBreak.html')
@@ -1088,9 +1090,11 @@ function startLongBreak () {
           finishLongBreak(false)
           return
         }
-        if (canPostpone(postponable, passedPercent, postponableDurationPercent)) {
-          postponeLongBreak()
-        } else if (canSkip(strictMode, postponable, passedPercent, postponableDurationPercent)) {
+        if (strictMode) {
+          if (canPostpone(strictMode, postponable, passedPercent, postponableDurationPercent)) {
+            postponeLongBreak()
+          }
+        } else {
           increaseDanger(2)
           finishLongBreak(false)
         }

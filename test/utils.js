@@ -101,46 +101,30 @@ describe('Others', () => {
   })
 
   describe('canSkip', () => {
-    // strictMode, postpone, passedPercent, postponePercent
-    it('is false when in strict mode I', () => {
-      canSkip(true, true, 20, 30).should.equal(false)
+    it('is false in strict mode', () => {
+      canSkip(true).should.equal(false)
     })
-    it('is false when in strict mode II', () => {
-      canSkip(true, true, 40, 30).should.equal(false)
-    })
-    it('is false when in strict mode III', () => {
-      canSkip(true, false, 20, 30).should.equal(false)
-    })
-    it('is false when in strict mode IV', () => {
-      canSkip(true, false, 40, 30).should.equal(false)
-    })
-    it('is true when not in strict mode and after postpone percent', () => {
-      canSkip(false, true, 40, 30).should.equal(true)
-    })
-    it('is false when not in strict mode and before postpone percent', () => {
-      canSkip(false, true, 20, 30).should.equal(false)
-    })
-    it('is true when not in strict mode I', () => {
-      canSkip(false, false, 40, 30).should.equal(true)
-    })
-    it('is true when not in strict mode II', () => {
-      canSkip(false, false, 20, 30).should.equal(true)
+    it('is true outside strict mode', () => {
+      canSkip(false).should.equal(true)
     })
   })
 
   describe('canPostpone', () => {
-    // postpone, passedPercent, postponePercent
-    it('is true when postpone and before postpone percent', () => {
-      canPostpone(true, 20, 30).should.equal(true)
+    // strictMode, postpone, passedPercent, postponePercent
+    it('is true outside strict mode for the whole break', () => {
+      canPostpone(false, true, 80, 30).should.equal(true)
     })
-    it('is false when postpone and after postpone percent', () => {
-      canPostpone(true, 40, 30).should.equal(false)
+    it('is false outside strict mode when postpone is disabled', () => {
+      canPostpone(false, false, 10, 30).should.equal(false)
     })
-    it('is false when not postpone I', () => {
-      canPostpone(false, 20, 30).should.equal(false)
+    it('is true in strict mode before the postpone percent', () => {
+      canPostpone(true, true, 20, 30).should.equal(true)
     })
-    it('is false when not postpone II', () => {
-      canPostpone(false, 40, 30).should.equal(false)
+    it('is false in strict mode after the postpone percent', () => {
+      canPostpone(true, true, 40, 30).should.equal(false)
+    })
+    it('is false in strict mode when postpone is disabled', () => {
+      canPostpone(true, false, 20, 30).should.equal(false)
     })
   })
 

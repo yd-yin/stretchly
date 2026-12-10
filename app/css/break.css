@@ -76,9 +76,23 @@ body.break-health-mode {
 }
 
 .breaks > :nth-child(2) {
+  align-items: center;
+  display: flex;
   font-size: 18px;
+  gap: 32px;
+  justify-content: center;
   letter-spacing: 0.26px;
-  line-height: 18px;
+  line-height: 1;
+}
+
+.breaks > :nth-child(2) > a {
+  align-items: center;
+  display: inline-flex;
+  gap: 6px;
+}
+
+.breaks > :nth-child(2) > a .tiptext {
+  display: none;
 }
 
 .breaks > :nth-child(2) > a:hover {
@@ -87,15 +101,12 @@ body.break-health-mode {
 
 .breaks > :nth-child(2) > a img {
   /* https://codepen.io/sosuke/pen/Pjoqqp */
+  display: block;
   filter: invert(100%) sepia(100%) saturate(0%) hue-rotate(288deg) brightness(102%) contrast(102%);
-  height: 20px;
-  padding-left: 20px;
-  width: 20px;
-}
-
-body[dir=rtl] .breaks > :nth-child(2) > a img {
-  padding-left: 0;
-  padding-right: 20px;
+  flex: none;
+  height: 18px;
+  padding: 0;
+  width: 18px;
 }
 
 .breaks > :nth-child(2) > a:hover img {

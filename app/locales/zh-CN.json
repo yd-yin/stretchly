@@ -23,8 +23,8 @@
     "syncPreferences": "同步偏好设置"
   },
   "break": {
-    "postpone": "延后此次休息",
-    "skip": "跳过此次休息",
+    "postpone": "延后",
+    "skip": "跳过",
     "title": "该休息一下了！",
     "finish": "完成本次休息"
   },

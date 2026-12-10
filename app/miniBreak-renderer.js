@@ -64,10 +64,13 @@ window.onload = async (event) => {
   document.body.classList.add(miniBreakColor.substring(1).toLowerCase())
   document.body.style.backgroundColor = backgroundColor
 
-  document.querySelectorAll('.tiptext').forEach(async tt => {
-    const keyboardShortcut = await window.settings.get('endBreakShortcut')
-    tt.innerHTML = window.utils.formatKeyboardShortcut(keyboardShortcut)
-  })
+  const keyboardShortcut = window.utils.formatKeyboardShortcut(await window.settings.get('endBreakShortcut'))
+  document.querySelector('#finish .tiptext').innerHTML = keyboardShortcut
+  if (strictMode) {
+    document.querySelector('#postpone .tiptext').innerHTML = keyboardShortcut
+  } else {
+    document.querySelector('#close .tiptext').innerHTML = keyboardShortcut
+  }
 
   let manualAwaiting = false
 
@@ -96,12 +99,12 @@ window.onload = async (event) => {
     if (!manualAwaiting) {
       if (passed < duration) {
         const passedPercent = passed / duration * 100
-        if (window.utils.canPostpone(postpone, passedPercent, postponePercent)) {
+        if (window.utils.canPostpone(strictMode, postpone, passedPercent, postponePercent)) {
           postponeElement.classList.remove('hidden')
         } else {
           postponeElement.classList.add('hidden')
         }
-        if (window.utils.canSkip(strictMode, postpone, passedPercent, postponePercent)) {
+        if (window.utils.canSkip(strictMode)) {
           closeElement.classList.remove('hidden')
         } else {
           closeElement.classList.add('hidden')
@@ -132,7 +135,7 @@ window.onload = async (event) => {
   window.breaks.onPostponeRequest(() => {
     const passed = Date.now() - started
     if (!manualAwaiting && passed < duration &&
-        window.utils.canPostpone(postpone, passed / duration * 100, postponePercent)) {
+        window.utils.canPostpone(strictMode, postpone, passed / duration * 100, postponePercent)) {
       postponeFromCLI()
     } else {
       __electronLog.info('Stretchly: cannot postpone break (source: cli): postponement is not allowed right now')
@@ -141,8 +144,7 @@ window.onload = async (event) => {
 
   window.breaks.onSkipRequest(() => {
     const passed = Date.now() - started
-    if (!manualAwaiting && passed < duration &&
-        window.utils.canSkip(strictMode, postpone, passed / duration * 100, postponePercent)) {
+    if (!manualAwaiting && passed < duration && window.utils.canSkip(strictMode)) {
       skipFromCLI()
     } else {
       __electronLog.info('Stretchly: cannot skip break (source: cli): skipping is not allowed right now')

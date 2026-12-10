@@ -48,14 +48,21 @@ function formatUnitAndValue (unit, value, i18next) {
   }
 }
 
-// does not consider `postponesLimit`
-function canPostpone (postpone, passedPercent, postponePercent) {
-  return postpone && passedPercent <= postponePercent
+// Outside strict mode, postpone stays available for the whole break.
+// In strict mode, only the first postponePercent of the break can be postponed.
+// Does not consider `postponesLimit`; callers fold that into `postpone` for strict mode.
+function canPostpone (strictMode, postpone, passedPercent, postponePercent) {
+  if (!postpone) {
+    return false
+  }
+  if (strictMode) {
+    return passedPercent <= postponePercent
+  }
+  return true
 }
 
-// does not consider `postponesLimit`
-function canSkip (strictMode, postpone, passedPercent, postponePercent) {
-  return !((postpone && passedPercent <= postponePercent) || strictMode)
+function canSkip (strictMode) {
+  return !strictMode
 }
 
 function formatKeyboardShortcut (keyboardShortcut) {
